@@ -399,7 +399,7 @@ class WaremaWMSDevice extends IPSModule
                 [
                     'type'    => 'Button',
                     'caption' => 'Show configuration',
-                    'onClick' => 'IPS_RequestAction(' . $this->InstanceID . ', "SHowConfiguration", "");',
+                    'onClick' => 'IPS_RequestAction(' . $this->InstanceID . ', "ShowConfiguration", "");',
                 ],
                 $this->GetInstallVarProfilesFormItem(),
             ],
@@ -468,8 +468,8 @@ class WaremaWMSDevice extends IPSModule
             case 'UpdateStatus':
                 $this->UpdateStatus();
                 break;
-            case 'SHowConfiguration':
-                $this->SHowConfiguration();
+            case 'ShowConfiguration':
+                $this->ShowConfiguration();
                 break;
             default:
                 $this->SendDebug(__FUNCTION__, 'invalid ident ' . $ident, 0);
@@ -504,7 +504,6 @@ class WaremaWMSDevice extends IPSModule
                 $s .= $this->Translate('Product') . ': ' . $this->DecodeProduct($product) . '(' . $product . ')' . PHP_EOL;
 
                 $actions = @json_decode((string) $this->ReadPropertyString('actions'), true);
-                $this->SendDebug(__FUNCTION__, 'actions=' . print_r($actions, true), 0);
 
                 $s .= $this->Translate('Actions') . ': ' . PHP_EOL;
                 foreach ($actions as $action) {
@@ -521,10 +520,10 @@ class WaremaWMSDevice extends IPSModule
                     }
 
                     $s .= ' - ' . $r . PHP_EOL;
+                    $this->SendDebug(__FUNCTION__, '... action ' . $r, 0);
                 }
 
                 $options = $this->product2options($product);
-                $this->SendDebug(__FUNCTION__, 'options=' . print_r($options, true), 0);
                 $v = [];
                 foreach ($options as $key => $val) {
                     if ($val) {
@@ -532,6 +531,7 @@ class WaremaWMSDevice extends IPSModule
                     }
                 }
                 $s .= $this->Translate('Options') . ': ' . implode(', ', $v) . PHP_EOL;
+                $this->SendDebug(__FUNCTION__, '... options=' . implode(', ', $v), 0);
 
                 $this->PopupMessage($s);
                 break;
@@ -584,36 +584,39 @@ class WaremaWMSDevice extends IPSModule
         if ($interface == self::$INTERFACE_WEBCONTROLPRO) {
             $product = $this->ReadPropertyInteger('product');
             $options = $this->product2options($product);
+            $this->SendDebug(__FUNCTION__, 'options=' . print_r($options, true), 0);
             $ret = $this->QueryDeviceStatus();
 
+            $this->SendDebug(__FUNCTION__, 'State=' . $this->DecodeState($ret['State']) . '(' . $ret['State'] . ')', 0);
             $this->SetValue('State', $ret['State']);
 
             if ($ret['State'] == self::$STATE_OK) {
-                if ($options['activity']) {
-                    if (isset($ret['Data']['data']['drivingCause'])) {
-                        $drivingCause = $ret['Data']['data']['drivingCause'];
-                        if ($drivingCause == self::$DRIVING_CLAUSE_NONE) {
-                            $activity = self::$ACTIVITY_STAND;
-                        } else {
-                            $activity = self::$ACTIVITY_MOVES;
-                            $tmout = 0.25;
-                        }
+                if (isset($ret['Data']['data']['drivingCause'])) {
+                    $drivingCause = $ret['Data']['data']['drivingCause'];
+                    if ($drivingCause == self::$DRIVING_CAUSE_NONE) {
+                        $activity = self::$ACTIVITY_STAND;
+                    } else {
+                        $activity = self::$ACTIVITY_MOVES;
+                        $tmout = 0.25;
+                    }
+                    if ($options['activity']) {
                         $this->SetValue('Activity', $activity);
                     }
                 }
                 if (isset($ret['Data']['data']['productData'])) {
                     $productDatas = $ret['Data']['data']['productData'];
-                    foreach ($productDatas as $productData) {
-                        if ($options['position_slider']) {
-                            if (isset($productData['value']['percentage'])) {
+                    $this->SendDebug(__FUNCTION__, 'productDatas=' . print_r($productDatas, true), 0);
+
+                    foreach ($productDatas as $key => $productData) {
+                        $this->SendDebug(__FUNCTION__, 'productData=' . print_r($productData, true), 0);
+                        if (isset($productData['value']['percentage'])) {
+                            if ($options['position_slider']) {
                                 $this->SetValue('Position', $productData['value']['percentage']);
-                                break;
                             }
                         }
-                        if ($options['rotation_slider']) {
-                            if (isset($productData['value']['rotation'])) {
+                        if (isset($productData['value']['rotation'])) {
+                            if ($options['rotation_slider']) {
                                 $this->SetValue('Rotation', $productData['value']['rotation']);
-                                break;
                             }
                         }
                     }

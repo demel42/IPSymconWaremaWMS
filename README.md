@@ -133,6 +133,11 @@ GUIDs
 
 ## 7. Versions-Historie
 
+- 2.3 @ 22.04.2026 13:48
+  - Änderung: Anpassung an IPS 9
+  - Fix: es wurde in UpdateStatus() nur das erste Produkt-Attribut ausgewertet
+  - update submodule CommonStubs
+
 - 2.2 @ 03.09.2025 10:20
   - Fix: Behandlung von Dimmer
   - Neu: Funktion zur Anzeige der Konfiguration eines Gerätes

@@ -80,7 +80,7 @@
 			"Identify": "Identifizieren",
 			"Unknown action description": "Unbekannte Aktionsbeschreibung",
 
-			"__options__": "DrivingClause",
+			"__options__": "DrivingCause",
 			"None": "Keine",
 			"Sun": "Sonne",
 			"Dusk/Dawn": "Dämmerung",
@@ -95,7 +95,7 @@
 			"Safety": "Sicherheit",
 			"Contact": "Schaltkontakt",
 			"Central Command": "Zentralkommando",
-			"Unknown driving clause": "Unbekannter Grund",
+			"Unknown driving cause": "Unbekannte Ursache",
 
 			"__options__": "Interface",
 			"WebControl": "WebControl",

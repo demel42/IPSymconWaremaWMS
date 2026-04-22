@@ -331,50 +331,50 @@ trait WaremaWMSLocalLib
         return $s;
     }
 
-    private static $DRIVING_CLAUSE_NONE = 0;
-    private static $DRIVING_CLAUSE_SUN = 1;
-    private static $DRIVING_CLAUSE_DUSK_DAWN = 2;
-    private static $DRIVING_CLAUSE_WIND = 3;
-    private static $DRIVING_CLAUSE_RAIN = 4;
-    private static $DRIVING_CLAUSE_ICE = 5;
-    private static $DRIVING_CLAUSE_TEMPERATURE = 6;
-    private static $DRIVING_CLAUSE_SWITCHING_TIME = 7;
-    private static $DRIVING_CLAUSE_SCENE = 8;
-    private static $DRIVING_CLAUSE_CONTROL_MODE = 9;
-    private static $DRIVING_CLAUSE_MANUAL = 10;
-    private static $DRIVING_CLAUSE_SAFETY = 11;
-    private static $DRIVING_CLAUSE_CONTACT = 12;
-    private static $DRIVING_CLAUSE_CENTRAL_COMMAND = 13;
-    private static $DRIVING_CLAUSE_UNKNOWN = 999;
+    private static $DRIVING_CAUSE_NONE = 0;
+    private static $DRIVING_CAUSE_SUN = 1;
+    private static $DRIVING_CAUSE_DUSK_DAWN = 2;
+    private static $DRIVING_CAUSE_WIND = 3;
+    private static $DRIVING_CAUSE_RAIN = 4;
+    private static $DRIVING_CAUSE_ICE = 5;
+    private static $DRIVING_CAUSE_TEMPERATURE = 6;
+    private static $DRIVING_CAUSE_SWITCHING_TIME = 7;
+    private static $DRIVING_CAUSE_SCENE = 8;
+    private static $DRIVING_CAUSE_CONTROL_MODE = 9;
+    private static $DRIVING_CAUSE_MANUAL = 10;
+    private static $DRIVING_CAUSE_SAFETY = 11;
+    private static $DRIVING_CAUSE_CONTACT = 12;
+    private static $DRIVING_CAUSE_CENTRAL_COMMAND = 13;
+    private static $DRIVING_CAUSE_UNKNOWN = 999;
 
-    private function DrivingClauseMapping()
+    private function DrivingCauseMapping()
     {
         return [
-            self::$DRIVING_CLAUSE_NONE            => 'None',
-            self::$DRIVING_CLAUSE_SUN             => 'Sun',
-            self::$DRIVING_CLAUSE_DUSK_DAWN       => 'Dusk/Dawn',
-            self::$DRIVING_CLAUSE_WIND            => 'Wind',
-            self::$DRIVING_CLAUSE_RAIN            => 'Rain',
-            self::$DRIVING_CLAUSE_ICE             => 'Ice',
-            self::$DRIVING_CLAUSE_TEMPERATURE     => 'Temperature',
-            self::$DRIVING_CLAUSE_SWITCHING_TIME  => 'Switching Time',
-            self::$DRIVING_CLAUSE_SCENE           => 'Scene',
-            self::$DRIVING_CLAUSE_CONTROL_MODE    => 'Control Mode',
-            self::$DRIVING_CLAUSE_MANUAL          => 'Manual',
-            self::$DRIVING_CLAUSE_SAFETY          => 'Safety',
-            self::$DRIVING_CLAUSE_CONTACT         => 'Contact',
-            self::$DRIVING_CLAUSE_CENTRAL_COMMAND => 'Central Command',
-            self::$DRIVING_CLAUSE_UNKNOWN         => 'Unknown driving clause',
+            self::$DRIVING_CAUSE_NONE            => 'None',
+            self::$DRIVING_CAUSE_SUN             => 'Sun',
+            self::$DRIVING_CAUSE_DUSK_DAWN       => 'Dusk/Dawn',
+            self::$DRIVING_CAUSE_WIND            => 'Wind',
+            self::$DRIVING_CAUSE_RAIN            => 'Rain',
+            self::$DRIVING_CAUSE_ICE             => 'Ice',
+            self::$DRIVING_CAUSE_TEMPERATURE     => 'Temperature',
+            self::$DRIVING_CAUSE_SWITCHING_TIME  => 'Switching Time',
+            self::$DRIVING_CAUSE_SCENE           => 'Scene',
+            self::$DRIVING_CAUSE_CONTROL_MODE    => 'Control Mode',
+            self::$DRIVING_CAUSE_MANUAL          => 'Manual',
+            self::$DRIVING_CAUSE_SAFETY          => 'Safety',
+            self::$DRIVING_CAUSE_CONTACT         => 'Contact',
+            self::$DRIVING_CAUSE_CENTRAL_COMMAND => 'Central Command',
+            self::$DRIVING_CAUSE_UNKNOWN         => 'Unknown driving cause',
         ];
     }
 
-    private function DecodeDrivingClause($drivingClause)
+    private function DecodeDrivingCause($drivingCause)
     {
-        $drivingClauseMap = $this->DrivingClauseMapping();
-        if (isset($drivingClauseMap[$drivingClause])) {
-            $s = $this->Translate($drivingClauseMap[$drivingClause]);
+        $drivingCauseMap = $this->DrivingCauseMapping();
+        if (isset($drivingCauseMap[$drivingCause])) {
+            $s = $this->Translate($drivingCauseMap[$drivingCause]);
         } else {
-            $s = $this->Translate('Unknown action description') . ' ' . $drivingClause;
+            $s = $this->Translate('Unknown action description') . ' ' . $drivingCause;
         }
         return $s;
     }

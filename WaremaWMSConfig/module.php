@@ -75,6 +75,11 @@ class WaremaWMSConfig extends IPSModule
 
         $this->MaintainStatus(IS_ACTIVE);
 
+        if ($this->HasActiveParent() == false) {
+            $this->SendDebug(__FUNCTION__, 'has no active parent', 0);
+            return $entries;
+        }
+
         if (IPS_GetKernelVersion() < 7.0) {
             $catID = $this->ReadPropertyInteger('ImportCategoryID');
             $location = $this->GetConfiguratorLocation($catID);
