@@ -97,7 +97,7 @@ class WaremaWMSConfig extends IPSModule
         $this->SendDebug(__FUNCTION__, 'devices=' . print_r($devices, true), 0);
 
         $guid = '{DAC4B9CA-4754-8292-3B64-6A825163AB09}';
-        $instIDs = IPS_GetInstanceListByModuleID($guid);
+        $instIDs = (array) IPS_GetInstanceListByModuleID($guid);
 
         if (is_array($devices) && count($devices)) {
             foreach ($devices as $device) {

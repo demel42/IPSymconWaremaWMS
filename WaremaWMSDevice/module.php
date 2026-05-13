@@ -481,7 +481,7 @@ class WaremaWMSDevice extends IPSModule
         }
     }
 
-    private function SetUpdateInterval($sec = null)
+    private function SetUpdateInterval(?int $sec = null)
     {
         if ($sec == null) {
             $sec = $this->ReadPropertyInteger('update_interval');

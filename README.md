@@ -133,6 +133,10 @@ GUIDs
 
 ## 7. Versions-Historie
 
+- 2.4 @ 09.05.2026 11:36
+  - Fix: Änderung von deprecated php code
+  - update submodule CommonStubs
+
 - 2.3 @ 22.04.2026 13:48
   - Änderung: Anpassung an IPS 9
   - Fix: es wurde in UpdateStatus() nur das erste Produkt-Attribut ausgewertet
