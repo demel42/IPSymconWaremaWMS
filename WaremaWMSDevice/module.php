@@ -34,7 +34,7 @@ class WaremaWMSDevice extends IPSModule
         $this->RegisterPropertyInteger('channel_id', 0);
         $this->RegisterPropertyInteger('interface', 0);
         $this->RegisterPropertyInteger('product', 0);
-        $this->RegisterPropertyString('actions', 0);
+        $this->RegisterPropertyString('actions', '');
 
         $this->RegisterPropertyInteger('update_interval', 15);
 
@@ -55,7 +55,10 @@ class WaremaWMSDevice extends IPSModule
         parent::MessageSink($tstamp, $senderID, $message, $data);
 
         if ($message == IPS_KERNELMESSAGE && $data[0] == KR_READY) {
-            $this->SetUpdateInterval();
+            $module_disable = $this->ReadPropertyBoolean('module_disable');
+            if ($module_disable == false) {
+                $this->SetUpdateInterval();
+            }
         }
     }
 
@@ -110,8 +113,11 @@ class WaremaWMSDevice extends IPSModule
     private function actionType2action($actionType)
     {
         $actions = @json_decode((string) $this->ReadPropertyString('actions'), true);
+        if (is_array($actions) == false) {
+            return false;
+        }
         foreach ($actions as $action) {
-            if ($action['actionType'] == $actionType) {
+            if (isset($action['actionType']) && $action['actionType'] == $actionType) {
                 return $action;
             }
         }
@@ -481,9 +487,9 @@ class WaremaWMSDevice extends IPSModule
         }
     }
 
-    private function SetUpdateInterval(?int $sec = null)
+    private function SetUpdateInterval(?float $sec = null)
     {
-        if ($sec == null) {
+        if (is_null($sec)) {
             $sec = $this->ReadPropertyInteger('update_interval');
         }
         $msec = $sec > 0 ? $sec * 1000 : 0;
@@ -493,17 +499,38 @@ class WaremaWMSDevice extends IPSModule
     private function ShowConfiguration()
     {
         $interface = $this->ReadPropertyInteger('interface');
+        $product = $this->ReadPropertyInteger('product');
         switch ($interface) {
             case self::$INTERFACE_WEBCONTROL:
+                $s = '';
+
+                $this->SendDebug(__FUNCTION__, 'product=' . $this->DecodeProduct($product) . '(' . $product . ')', 0);
+                $s .= $this->Translate('Product') . ': ' . $this->DecodeProduct($product) . '(' . $product . ')' . PHP_EOL;
+                $s .= $this->Translate('Room ID') . ': ' . $this->ReadPropertyInteger('room_id') . PHP_EOL;
+                $s .= $this->Translate('Channel ID') . ': ' . $this->ReadPropertyInteger('channel_id') . PHP_EOL;
+
+                $options = $this->product2options($product);
+                $v = [];
+                foreach ($options as $key => $val) {
+                    if ($val) {
+                        $v[] = $key;
+                    }
+                }
+                $s .= $this->Translate('Options') . ': ' . implode(', ', $v) . PHP_EOL;
+                $this->SendDebug(__FUNCTION__, '... options=' . implode(', ', $v), 0);
+
+                $this->PopupMessage($s);
                 break;
             case self::$INTERFACE_WEBCONTROLPRO:
                 $s = '';
 
-                $product = $this->ReadPropertyInteger('product');
                 $this->SendDebug(__FUNCTION__, 'product=' . $this->DecodeProduct($product) . '(' . $product . ')', 0);
                 $s .= $this->Translate('Product') . ': ' . $this->DecodeProduct($product) . '(' . $product . ')' . PHP_EOL;
 
                 $actions = @json_decode((string) $this->ReadPropertyString('actions'), true);
+                if (is_array($actions) == false) {
+                    $actions = [];
+                }
 
                 $s .= $this->Translate('Actions') . ': ' . PHP_EOL;
                 foreach ($actions as $action) {
@@ -645,7 +672,13 @@ class WaremaWMSDevice extends IPSModule
         $data['Function'] = $func;
         $this->SendDebug(__FUNCTION__, 'data=' . print_r($data, true), 0);
         $ret = $this->SendDataToParent(json_encode($data));
-        $ret = json_decode($ret, true);
+        $ret = @json_decode((string) $ret, true);
+        if (is_array($ret) == false || isset($ret['State']) == false) {
+            $ret = [
+                'State'  => self::$STATE_GATEWAY_UNREACHABLE,
+                'Error'  => 'no response from I/O',
+            ];
+        }
         $this->SendDebug(__FUNCTION__, 'ret=' . print_r($ret, true), 0);
         return $ret;
     }
@@ -673,6 +706,7 @@ class WaremaWMSDevice extends IPSModule
             }
             $this->SetValue('State', $state);
         } elseif ($interface == self::$INTERFACE_WEBCONTROLPRO) {
+            $product = $this->ReadPropertyInteger('product');
             $action = $this->actionType2action(self::$ACTION_TYPE_STOP);
             if ($action === false) {
                 $this->SendDebug(__FUNCTION__, 'no action "' . $this->DecodeActionType(self::$ACTION_TYPE_STOP) . '" for product ' . $this->DecodeProduct($product), 0);
@@ -721,12 +755,13 @@ class WaremaWMSDevice extends IPSModule
             }
             $this->SetValue('State', $state);
         } elseif ($interface == self::$INTERFACE_WEBCONTROLPRO) {
+            $product = $this->ReadPropertyInteger('product');
             $action = $this->actionType2action(self::$ACTION_TYPE_PERCENTAGE);
             if ($action === false) {
                 $this->SendDebug(__FUNCTION__, 'no action "' . $this->DecodeActionType(self::$ACTION_TYPE_PERCENTAGE) . '" for product ' . $this->DecodeProduct($product), 0);
                 return false;
             }
-            $position = isset($action['minValue']) ? $action['minValue'] : 0;
+            $position = $action['minValue'] ?? 0;
 
             $channel_id = $this->ReadPropertyInteger('channel_id');
             $data = [
@@ -774,12 +809,13 @@ class WaremaWMSDevice extends IPSModule
             }
             $this->SetValue('State', $state);
         } elseif ($interface == self::$INTERFACE_WEBCONTROLPRO) {
+            $product = $this->ReadPropertyInteger('product');
             $action = $this->actionType2action(self::$ACTION_TYPE_PERCENTAGE);
             if ($action === false) {
                 $this->SendDebug(__FUNCTION__, 'no action "' . $this->DecodeActionType(self::$ACTION_TYPE_PERCENTAGE) . '" for product ' . $this->DecodeProduct($product), 0);
                 return false;
             }
-            $position = isset($action['maxValue']) ? $action['maxValue'] : 100;
+            $position = $action['maxValue'] ?? 100;
 
             $channel_id = $this->ReadPropertyInteger('channel_id');
             $data = [
@@ -827,6 +863,7 @@ class WaremaWMSDevice extends IPSModule
             }
             $this->SetValue('State', $state);
         } elseif ($interface == self::$INTERFACE_WEBCONTROLPRO) {
+            $product = $this->ReadPropertyInteger('product');
             $action = $this->actionType2action(self::$ACTION_TYPE_PERCENTAGE);
             if ($action === false) {
                 $this->SendDebug(__FUNCTION__, 'no action "' . $this->DecodeActionType(self::$ACTION_TYPE_PERCENTAGE) . '" for product ' . $this->DecodeProduct($product), 0);
@@ -1001,7 +1038,10 @@ class WaremaWMSDevice extends IPSModule
             ];
             $ret = $this->SendDataToIO(__FUNCTION__, $data);
         } else {
-            $ret = false;
+            $ret = [
+                'State'  => self::$STATE_ERROR,
+                'Error'  => 'unsupported interface ' . $interface,
+            ];
         }
         return $ret;
     }

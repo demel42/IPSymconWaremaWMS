@@ -383,7 +383,7 @@ class WaremaWMSIO extends IPSModule
 
                     $s .= $this->Translate('Devices') . ': ' . PHP_EOL;
                     $r = $this->GetDevices();
-                    $devices = isset($r['Data']) ? $r['Data'] : false;
+                    $devices = $r['Data'] ?? false;
                     if (is_array($devices) && count($devices)) {
                         foreach ($devices as $device) {
                             $this->SendDebug(__FUNCTION__, 'device=' . print_r($device, true), 0);
@@ -409,7 +409,7 @@ class WaremaWMSIO extends IPSModule
 
                 $s .= $this->Translate('Devices') . ': ' . PHP_EOL;
                 $r = $this->GetDevices();
-                $devices = isset($r['Data']) ? $r['Data'] : false;
+                $devices = $r['Data'] ?? false;
                 if (is_array($devices) && count($devices)) {
                     foreach ($devices as $device) {
                         $this->SendDebug(__FUNCTION__, 'device=' . print_r($device, true), 0);
@@ -674,7 +674,7 @@ class WaremaWMSIO extends IPSModule
     private function WebControl_DecodeProtocol($params)
     {
         $jparams = json_decode($params, true);
-        $protocol = isset($jparams['protocol']) ? $jparams['protocol'] : '';
+        $protocol = $jparams['protocol'] ?? '';
 
         $msg = $this->Translate('Element "protocol"') . ' "' . $protocol . '"' . PHP_EOL;
         $msg .= PHP_EOL;
@@ -783,7 +783,9 @@ class WaremaWMSIO extends IPSModule
         $cerrno = curl_errno($ch);
         $cerror = $cerrno ? curl_error($ch) : '';
         $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+        if (IPS_GetKernelVersion() < 8.5) {
+            curl_close($ch);
+        }
 
         $duration = round(microtime(true) - $time_start, 2);
         $this->SendDebug(__FUNCTION__, ' => errno=' . $cerrno . ', httpcode=' . $httpcode . ', duration=' . $duration . 's', 0);
@@ -847,7 +849,7 @@ class WaremaWMSIO extends IPSModule
         ];
         $jdata = $this->WebControl_HttpRequest($payload);
         $this->SendDebug(__FUNCTION__, 'jdata=' . print_r($jdata, true), 0);
-        return isset($jdata['sprache']) ? $jdata['sprache'] : -1;
+        return $jdata['sprache'] ?? -1;
     }
 
     private function WebControl_GetDevices()
@@ -978,8 +980,8 @@ class WaremaWMSIO extends IPSModule
         $this->SendDebug(__FUNCTION__, 'response=' . print_r($response, true), 0);
         if ($response == false) {
             $ret = [
-                'State'  => self::$STATE_ERROR,
-                'Error'  => 'URGS',
+                'State'  => self::$STATE_GATEWAY_UNREACHABLE,
+                'Error'  => 'no response',
             ];
             $this->SendDebug(__FUNCTION__, 'ret=' . print_r($ret, true), 0);
             return $ret;
@@ -990,8 +992,8 @@ class WaremaWMSIO extends IPSModule
         $response = $this->WebControl_DoPolling($room_id, $channel_id, self::$WC_POLL_POSITION, 20);
         if ($response == false) {
             $ret = [
-                'State'  => self::$STATE_ERROR,
-                'Error'  => 'URGS',
+                'State'  => self::$STATE_GATEWAY_UNREACHABLE,
+                'Error'  => 'no response',
             ];
             $this->SendDebug(__FUNCTION__, 'ret=' . print_r($ret, true), 0);
             return $ret;
@@ -1088,7 +1090,7 @@ class WaremaWMSIO extends IPSModule
         }
         for ($i = 1; $i <= 4; $i++) {
             $s = 'arg' . $i;
-            $arg[$i] = isset($jdata[$s]) ? $jdata[$s] : 0;
+            $arg[$i] = $jdata[$s] ?? 0;
         }
 
         $payload = [
@@ -1105,8 +1107,8 @@ class WaremaWMSIO extends IPSModule
         $this->SendDebug(__FUNCTION__, 'response=' . print_r($response, true), 0);
         if ($response == false) {
             $ret = [
-                'State'  => self::$STATE_ERROR,
-                'Error'  => 'URGS',
+                'State'  => self::$STATE_GATEWAY_UNREACHABLE,
+                'Error'  => 'no response',
             ];
             $this->SendDebug(__FUNCTION__, 'ret=' . print_r($ret, true), 0);
             return $ret;
@@ -1117,8 +1119,8 @@ class WaremaWMSIO extends IPSModule
         $response = $this->WebControl_DoPolling($room_id, $channel_id, self::$WC_POLL_KANALBEDIENUNG, 2);
         if ($response == false) {
             $ret = [
-                'State'  => self::$STATE_ERROR,
-                'Error'  => 'URGS',
+                'State'  => self::$STATE_GATEWAY_UNREACHABLE,
+                'Error'  => 'no response',
             ];
             $this->SendDebug(__FUNCTION__, 'ret=' . print_r($ret, true), 0);
             return $ret;
@@ -1183,7 +1185,7 @@ class WaremaWMSIO extends IPSModule
             ${$v} = $jdata[$v];
         }
         foreach (['position', 'winkel', 'volant1', 'volant2'] as $v) {
-            ${$v} = isset($jdata[$v]) ? $jdata[$v] : 255;
+            ${$v} = $jdata[$v] ?? 255;
         }
 
         if ($position != 255) {
@@ -1393,7 +1395,9 @@ class WaremaWMSIO extends IPSModule
         $cerror = $cerrno ? curl_error($ch) : '';
         $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $curl_info = curl_getinfo($ch);
-        curl_close($ch);
+        if (IPS_GetKernelVersion() < 8.5) {
+            curl_close($ch);
+        }
 
         $duration = round(microtime(true) - $time_start, 2);
         $this->SendDebug(__FUNCTION__, ' => errno=' . $cerrno . ', httpcode=' . $httpcode . ', duration=' . $duration . 's', 0);
@@ -1431,7 +1435,8 @@ class WaremaWMSIO extends IPSModule
             return false;
         }
 
-        $this->MaintainStatus(IS_ACTIVE);
+        $module_disable = $this->ReadPropertyBoolean('module_disable');
+        $this->MaintainStatus($module_disable ? IS_INACTIVE : IS_ACTIVE);
 
         return $jbody;
     }
@@ -1450,6 +1455,13 @@ class WaremaWMSIO extends IPSModule
 
         $response = $this->WebControlPro_HttpRequest($headerfields, json_encode($payload));
         $this->SendDebug(__FUNCTION__, 'response=' . print_r($response, true), 0);
+        if ($response === false) {
+            $ret = [
+                'State'  => self::$STATE_GATEWAY_UNREACHABLE,
+                'Error'  => 'no response',
+            ];
+            return $ret;
+        }
 
         $devices = [];
 
@@ -1555,7 +1567,7 @@ class WaremaWMSIO extends IPSModule
                 }
                 $ret = [
                     'State'  => $state,
-                    'Error'  => implode(',', $response['errors']),
+                    'Error'  => implode(',', (array) $response['errors']),
                 ];
             } else {
                 $ret = [
@@ -1604,10 +1616,15 @@ class WaremaWMSIO extends IPSModule
 
         $response = $this->WebControlPro_HttpRequest($headerfields, json_encode($payload, JSON_PRETTY_PRINT));
         $this->SendDebug(__FUNCTION__, 'response=' . print_r($response, true), 0);
-        if (isset($response['errors'])) {
+        if ($response === false) {
+            $ret = [
+                'State'  => self::$STATE_GATEWAY_UNREACHABLE,
+                'Error'  => 'no response',
+            ];
+        } elseif (isset($response['errors'])) {
             $ret = [
                 'State'  => self::$STATE_ERROR,
-                'Error'  => implode(',', $response['errors']),
+                'Error'  => implode(',', (array) $response['errors']),
             ];
         } else {
             $ret = [
@@ -1632,15 +1649,20 @@ class WaremaWMSIO extends IPSModule
 
         $response = $this->WebControlPro_HttpRequest($headerfields, json_encode($payload, JSON_PRETTY_PRINT));
         $this->SendDebug(__FUNCTION__, 'response=' . print_r($response, true), 0);
-        if (isset($response['errors'])) {
+        if ($response === false) {
+            $ret = [
+                'State'  => self::$STATE_GATEWAY_UNREACHABLE,
+                'Error'  => 'no response',
+            ];
+        } elseif (isset($response['errors'])) {
             $ret = [
                 'State'  => self::$STATE_ERROR,
-                'Error'  => implode(',', $response['errors']),
+                'Error'  => implode(',', (array) $response['errors']),
             ];
         } elseif (isset($response['status']) && $response['status'] != 0) {
             $ret = [
                 'State'  => self::$STATE_GATEWAY_UNREACHABLE,
-                'Error'  => implode(',', $response['errors']),
+                'Error'  => 'status=' . $response['status'],
             ];
         } else {
             $ret = [

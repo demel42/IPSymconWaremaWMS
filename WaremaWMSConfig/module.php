@@ -93,7 +93,7 @@ class WaremaWMSConfig extends IPSModule
         ];
         $ret = $this->SendDataToParent(json_encode($data));
         $r = json_decode($ret, true);
-        $devices = isset($r['Data']) ? $r['Data'] : false;
+        $devices = $r['Data'] ?? false;
         $this->SendDebug(__FUNCTION__, 'devices=' . print_r($devices, true), 0);
 
         $guid = '{DAC4B9CA-4754-8292-3B64-6A825163AB09}';

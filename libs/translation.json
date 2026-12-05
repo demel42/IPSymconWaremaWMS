@@ -5,6 +5,7 @@
 			"Ok": "Ok",
 			"No response": "keine Antwort",
 			"Gateway error": "Gateway-Fehler",
+			"Gateway unreachable": "Gateway nicht erreichbar",
 			"Wind alarm": "Wind-Alarm",
 			"Rain alarm": "Regen-Alarm",
 			"Error": "Fehler",
