@@ -1,6 +1,6 @@
 # Versions-Historie
 
-- 2.5 @ 05.12.2026 14:20
+- 2.5 @ 07.12.2026 12:54
   - Fix: Aktualisierung kurz nach einer Aktion (0,5 s) führte zu einem Fehler (Typ des Intervalls)
   - Fix: antwortete der I/O nicht (z. B. inaktiv), gab es Fehler im Gerät; jetzt Status „Gateway nicht erreichbar“
   - Fix (WebControl Pro): Kommunikationsfehler wurden bei Aktionen, „Zugriff prüfen“ und im Konfigurator als Erfolg gewertet
@@ -11,6 +11,7 @@
   - Fix: bei IPS-Neustart wird der Aktualisierungs-Timer für deaktivierte Instanzen nicht mehr gesetzt
   - Änderung: Versions-Historie aus dem README in CHANGELOG.md verschoben
   - Fix: Mindestversion im README auf 6.2 korrigiert (wie in library.json)
+  - Fix: Schreibfehler in der Dokumentation
   - interne Änderungen
     - GitHub-Action (Style-Check) entfernt
     - curl_close() nur noch vor IPS 8.5
@@ -108,7 +109,7 @@
 
 - 1.2.1 @ 27.04.2022 17:10
   - Korrektur: self::$IS_DEACTIVATED wieder IS_INACTIVE
-  - interne Änderungen (Translate überlagert, locale.json in mehㄦere translate.json gesplittet)
+  - interne Änderungen (Translate überlagert, locale.json in mehrere translate.json gesplittet)
 
 - 1.2 @ 24.04.2022 15:34
   - Übersetzung vervollständigt

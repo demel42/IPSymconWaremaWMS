@@ -710,7 +710,7 @@ class WaremaWMSIO extends IPSModule
         /*
          * bbccllp1p2...
          *   bb=Befehlsheader - fix 0x90
-         *   cc==Befehlzähler (1..2⅘4)
+         *   cc==Befehlzähler (1..254)
          *   ll=payload-length (1..32)
          *   p1=payload1
          *   p2=payload2
