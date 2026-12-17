@@ -38,10 +38,10 @@ class WaremaWMSDevice extends IPSModule
 
         $this->RegisterPropertyInteger('update_interval', 15);
 
+        $this->RegisterPresentationProperty();
+
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
-
-        $this->InstallVarProfiles(false);
 
         $this->ConnectParent('{6A9BBD57-8473-682D-4ABF-009AE8584B2B}');
 
@@ -87,7 +87,9 @@ class WaremaWMSDevice extends IPSModule
             if (IPS_VariableProfileExists('WaremaWMS.State')) {
                 IPS_DeleteVariableProfile('WaremaWMS.State');
             }
-            $this->InstallVarProfiles(false);
+            if ($this->UsePresentation() == false) {
+                $this->InstallVarProfiles(false);
+            }
         }
 
         if ($this->version2num($oldInfo) < $this->version2num('1.6')) {
@@ -104,7 +106,9 @@ class WaremaWMSDevice extends IPSModule
             if (IPS_VariableProfileExists('WaremaWMS.ControlBlind')) {
                 IPS_DeleteVariableProfile('WaremaWMS.ControlBlind');
             }
-            $this->InstallVarProfiles(false);
+            if ($this->UsePresentation() == false) {
+                $this->InstallVarProfiles(false);
+            }
         }
 
         return '';
@@ -221,6 +225,11 @@ class WaremaWMSDevice extends IPSModule
     {
         parent::ApplyChanges();
 
+        // Variablenprofile nur ohne Darstellungen anlegen; vorhandene bleiben erhalten
+        if ($this->UsePresentation() == false) {
+            $this->InstallVarProfiles(false);
+        }
+
         $this->MaintainReferences();
 
         if ($this->CheckPrerequisites() != false) {
@@ -246,42 +255,42 @@ class WaremaWMSDevice extends IPSModule
         $this->SendDebug(__FUNCTION__, 'options=' . print_r($options, true), 0);
 
         $vpos = 0;
-        $this->MaintainVariable('State', $this->Translate('State'), VARIABLETYPE_INTEGER, 'WaremaWMS.State', $vpos++, true);
+        $this->CommonMaintainVariable('State', $this->Translate('State'), VARIABLETYPE_INTEGER, 'WaremaWMS.State', $vpos++, true, false);
 
         $vpos = 10;
-        $this->MaintainVariable('Position', $this->Translate('Position'), VARIABLETYPE_INTEGER, 'WaremaWMS.Position', $vpos++, $options['position_slider']);
-        $this->MaintainVariable('TargetPosition', $this->Translate('Target position'), VARIABLETYPE_INTEGER, 'WaremaWMS.Position', $vpos++, $options['position_slider']);
+        $this->CommonMaintainVariable('Position', $this->Translate('Position'), VARIABLETYPE_INTEGER, 'WaremaWMS.Position', $vpos++, $options['position_slider'], false);
+        $this->CommonMaintainVariable('TargetPosition', $this->Translate('Target position'), VARIABLETYPE_INTEGER, 'WaremaWMS.Position', $vpos++, $options['position_slider'], true);
         if ($options['position_slider']) {
             $this->MaintainAction('TargetPosition', true);
         }
 
-        $this->MaintainVariable('Rotation', $this->Translate('Rotation'), VARIABLETYPE_INTEGER, 'WaremaWMS.Rotation', $vpos++, $options['rotation_slider']);
-        $this->MaintainVariable('TargetRotation', $this->Translate('Target rotation'), VARIABLETYPE_INTEGER, 'WaremaWMS.Rotation', $vpos++, $options['rotation_slider']);
+        $this->CommonMaintainVariable('Rotation', $this->Translate('Rotation'), VARIABLETYPE_INTEGER, 'WaremaWMS.Rotation', $vpos++, $options['rotation_slider'], false);
+        $this->CommonMaintainVariable('TargetRotation', $this->Translate('Target rotation'), VARIABLETYPE_INTEGER, 'WaremaWMS.Rotation', $vpos++, $options['rotation_slider'], true);
         if ($options['rotation_slider']) {
             $this->MaintainAction('TargetRotation', true);
         }
 
-        $this->MaintainVariable('Brightness', $this->Translate('Brightness'), VARIABLETYPE_INTEGER, 'WaremaWMS.Percentage', $vpos++, $options['brightness_slider']);
+        $this->CommonMaintainVariable('Brightness', $this->Translate('Brightness'), VARIABLETYPE_INTEGER, 'WaremaWMS.Percentage', $vpos++, $options['brightness_slider'], true);
         if ($options['brightness_slider']) {
             $this->MaintainAction('Brightness', true);
         }
 
-        $this->MaintainVariable('Power', $this->Translate('Power'), VARIABLETYPE_INTEGER, 'WaremaWMS.Percentage', $vpos++, $options['power_slider']);
+        $this->CommonMaintainVariable('Power', $this->Translate('Power'), VARIABLETYPE_INTEGER, 'WaremaWMS.Percentage', $vpos++, $options['power_slider'], true);
         if ($options['power_slider']) {
             $this->MaintainAction('Power', true);
         }
 
         $has_control = false;
         if ($options['control_extend_retract']) {
-            $this->MaintainVariable('Control', $this->Translate('Control'), VARIABLETYPE_INTEGER, 'WaremaWMS.ControlExtendRetract', $vpos++, true);
+            $this->CommonMaintainVariable('Control', $this->Translate('Control'), VARIABLETYPE_INTEGER, 'WaremaWMS.ControlExtendRetract', $vpos++, true, true);
             $has_control = true;
         }
         if ($options['control_up_down']) {
-            $this->MaintainVariable('Control', $this->Translate('Control'), VARIABLETYPE_INTEGER, 'WaremaWMS.ControlUpDown', $vpos++, true);
+            $this->CommonMaintainVariable('Control', $this->Translate('Control'), VARIABLETYPE_INTEGER, 'WaremaWMS.ControlUpDown', $vpos++, true, true);
             $has_control = true;
         }
         if ($options['control_open_close']) {
-            $this->MaintainVariable('Control', $this->Translate('Control'), VARIABLETYPE_INTEGER, 'WaremaWMS.ControlOpenClose', $vpos++, true);
+            $this->CommonMaintainVariable('Control', $this->Translate('Control'), VARIABLETYPE_INTEGER, 'WaremaWMS.ControlOpenClose', $vpos++, true, true);
             $has_control = true;
         }
         if ($has_control) {
@@ -290,15 +299,15 @@ class WaremaWMSDevice extends IPSModule
             $this->UnregisterVariable('Control');
         }
 
-        $this->MaintainVariable('Switch', $this->Translate('Switch'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $options['control_switch']);
+        $this->CommonMaintainVariable('Switch', $this->Translate('Switch'), VARIABLETYPE_BOOLEAN, '~Switch', $vpos++, $options['control_switch'], true);
         if ($options['control_switch']) {
             $this->MaintainAction('Switch', true);
         }
 
-        $this->MaintainVariable('Activity', $this->Translate('Activity'), VARIABLETYPE_INTEGER, 'WaremaWMS.Activity', $vpos++, $options['activity']);
+        $this->CommonMaintainVariable('Activity', $this->Translate('Activity'), VARIABLETYPE_INTEGER, 'WaremaWMS.Activity', $vpos++, $options['activity'], false);
 
         $vpos = 100;
-        $this->MaintainVariable('LastStatus', $this->Translate('Last status update'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true);
+        $this->CommonMaintainVariable('LastStatus', $this->Translate('Last status update'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true, false);
 
         $this->SetSummary($this->DecodeProduct($product));
 
@@ -369,11 +378,9 @@ class WaremaWMSDevice extends IPSModule
             'caption' => 'Update status interval',
         ];
 
-        $formElements[] = [
-            'type'    => 'CheckBox',
-            'name'    => 'log_no_parent',
-            'caption' => 'Generate message when the gateway is inactive',
-        ];
+        $formElements[] = $this->GetPresentationFormItem();
+
+        $formElements = array_merge($formElements, $this->GetLoggingDebugFormElements());
 
         return $formElements;
     }
@@ -385,7 +392,7 @@ class WaremaWMSDevice extends IPSModule
         if ($this->GetStatus() == self::$IS_UPDATEUNCOMPLETED) {
             $formActions[] = $this->GetCompleteUpdateFormAction();
 
-            $formActions[] = $this->GetInformationFormAction();
+            $formActions[] = $this->GetInformationFormItem();
             $formActions[] = $this->GetReferencesFormAction();
 
             return $formActions;
@@ -408,6 +415,7 @@ class WaremaWMSDevice extends IPSModule
                     'onClick' => 'IPS_RequestAction(' . $this->InstanceID . ', "ShowConfiguration", "");',
                 ],
                 $this->GetInstallVarProfilesFormItem(),
+                $this->GetInformationFormItem(),
             ],
         ];
         $formActions[] = [
@@ -421,7 +429,6 @@ class WaremaWMSDevice extends IPSModule
             ]
         ];
 
-        $formActions[] = $this->GetInformationFormAction();
         $formActions[] = $this->GetReferencesFormAction();
 
         return $formActions;

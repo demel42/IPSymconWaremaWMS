@@ -196,8 +196,6 @@ class WaremaWMSIO extends IPSModule
 
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
-
-        $this->InstallVarProfiles(false);
     }
 
     private function CheckModuleConfiguration()
@@ -284,7 +282,7 @@ class WaremaWMSIO extends IPSModule
         if ($this->GetStatus() == self::$IS_UPDATEUNCOMPLETED) {
             $formActions[] = $this->GetCompleteUpdateFormAction();
 
-            $formActions[] = $this->GetInformationFormAction();
+            $formActions[] = $this->GetInformationFormItem();
             $formActions[] = $this->GetReferencesFormAction();
 
             return $formActions;
@@ -324,7 +322,7 @@ class WaremaWMSIO extends IPSModule
             ];
         }
 
-        $items[] = $this->GetInstallVarProfilesFormItem();
+        $items[] = $this->GetInformationFormItem();
 
         $formActions[] = [
             'type'      => 'ExpansionPanel',
@@ -344,7 +342,6 @@ class WaremaWMSIO extends IPSModule
             ]
         ];
 
-        $formActions[] = $this->GetInformationFormAction();
         $formActions[] = $this->GetReferencesFormAction();
 
         return $formActions;

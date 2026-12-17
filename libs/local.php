@@ -81,50 +81,174 @@ trait WaremaWMSLocalLib
     private static $ACTIVITY_STAND = 0;
     private static $ACTIVITY_MOVES = 1;
 
+    // Definition der Variablenprofile des Moduls (auch Grundlage der Darstellungen)
+    private function ModuleVarProfile(string $ident)
+    {
+        switch ($ident) {
+            case 'WaremaWMS.State':
+                $associations = [];
+                $maps = $this->StateMapping();
+                foreach ($maps as $u => $e) {
+                    $associations[] = ['Wert' => $u, 'Name' => $this->Translate($e), 'Farbe' => -1];
+                }
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'WaremaWMS.ControlExtendRetract':
+                $associations = [
+                    ['Wert' => self::$CONTROL_UP, 'Name' => $this->Translate('Retract'), 'Farbe' => -1],
+                    ['Wert' => self::$CONTROL_STOP, 'Name' => $this->Translate('Stop'), 'Farbe' => -1],
+                    ['Wert' => self::$CONTROL_DOWN, 'Name' => $this->Translate('Extend'), 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'WaremaWMS.ControlUpDown':
+                $associations = [
+                    ['Wert' => self::$CONTROL_UP, 'Name' => $this->Translate('Up'), 'Farbe' => -1],
+                    ['Wert' => self::$CONTROL_STOP, 'Name' => $this->Translate('Stop'), 'Farbe' => -1],
+                    ['Wert' => self::$CONTROL_DOWN, 'Name' => $this->Translate('Down'), 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'WaremaWMS.ControlOpenClose':
+                $associations = [
+                    ['Wert' => self::$CONTROL_UP, 'Name' => $this->Translate('Open'), 'Farbe' => -1],
+                    ['Wert' => self::$CONTROL_STOP, 'Name' => $this->Translate('Stop'), 'Farbe' => -1],
+                    ['Wert' => self::$CONTROL_DOWN, 'Name' => $this->Translate('Close'), 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'WaremaWMS.Activity':
+                $associations = [
+                    ['Wert' => self::$ACTIVITY_STAND, 'Name' => $this->Translate('Stand'), 'Farbe' => -1],
+                    ['Wert' => self::$ACTIVITY_MOVES, 'Name' => $this->Translate('Moves'), 'Farbe' => -1],
+                ];
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => $associations,
+                ];
+                break;
+            case 'WaremaWMS.Position':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' %',
+                    'min'          => 0,
+                    'max'          => 100,
+                    'stepSize'     => 1,
+                    'digits'       => 0,
+                    'icon'         => 'Intensity',
+                    'associations' => [],
+                ];
+                break;
+            case 'WaremaWMS.Percentage':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' %',
+                    'min'          => 0,
+                    'max'          => 100,
+                    'stepSize'     => 1,
+                    'digits'       => 0,
+                    'icon'         => 'Intensity',
+                    'associations' => [],
+                ];
+                break;
+            case 'WaremaWMS.Rotation':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' °',
+                    'min'          => -127,
+                    'max'          => 127,
+                    'stepSize'     => 1,
+                    'digits'       => 0,
+                    'icon'         => 'Intensity',
+                    'associations' => [],
+                    // Wendung: negative Werte sind keine Fehlerwerte
+                    'negativeColor' => false,
+                ];
+                break;
+            default:
+                $def = false;
+                break;
+        }
+        return $def;
+    }
+
+    private function ModuleVarProfileNames()
+    {
+        return [
+            'WaremaWMS.State',
+            'WaremaWMS.ControlExtendRetract',
+            'WaremaWMS.ControlUpDown',
+            'WaremaWMS.ControlOpenClose',
+            'WaremaWMS.Activity',
+            'WaremaWMS.Position',
+            'WaremaWMS.Percentage',
+            'WaremaWMS.Rotation',
+        ];
+    }
+
     private function InstallVarProfiles(bool $reInstall = false)
     {
         if ($reInstall) {
             $this->SendDebug(__FUNCTION__, 'reInstall=' . $this->bool2str($reInstall), 0);
         }
 
-        $associations = [];
-        $maps = $this->StateMapping();
-        foreach ($maps as $u => $e) {
-            $associations[] = ['Wert' => $u, 'Name' => $this->Translate($e), 'Farbe' => -1];
+        $idents = $this->ModuleVarProfileNames();
+        foreach ($idents as $ident) {
+            $def = $this->ModuleVarProfile($ident);
+            $this->CreateVarProfile($ident, $def['varType'], $def['suffix'], $def['min'], $def['max'], $def['stepSize'], $def['digits'], $def['icon'], $def['associations'], $reInstall);
         }
-        $this->CreateVarProfile('WaremaWMS.State', VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', $associations, $reInstall);
+    }
 
-        $associations = [
-            ['Wert' => self::$CONTROL_UP, 'Name' => $this->Translate('Retract'), 'Farbe' => -1],
-            ['Wert' => self::$CONTROL_STOP, 'Name' => $this->Translate('Stop'), 'Farbe' => -1],
-            ['Wert' => self::$CONTROL_DOWN, 'Name' => $this->Translate('Extend'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('WaremaWMS.ControlExtendRetract', VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => self::$CONTROL_UP, 'Name' => $this->Translate('Up'), 'Farbe' => -1],
-            ['Wert' => self::$CONTROL_STOP, 'Name' => $this->Translate('Stop'), 'Farbe' => -1],
-            ['Wert' => self::$CONTROL_DOWN, 'Name' => $this->Translate('Down'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('WaremaWMS.ControlUpDown', VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => self::$CONTROL_UP, 'Name' => $this->Translate('Open'), 'Farbe' => -1],
-            ['Wert' => self::$CONTROL_STOP, 'Name' => $this->Translate('Stop'), 'Farbe' => -1],
-            ['Wert' => self::$CONTROL_DOWN, 'Name' => $this->Translate('Close'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('WaremaWMS.ControlOpenClose', VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => self::$ACTIVITY_STAND, 'Name' => $this->Translate('Stand'), 'Farbe' => -1],
-            ['Wert' => self::$ACTIVITY_MOVES, 'Name' => $this->Translate('Moves'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('WaremaWMS.Activity', VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', $associations, $reInstall);
-
-        $this->CreateVarProfile('WaremaWMS.Position', VARIABLETYPE_INTEGER, ' %', 0, 100, 1, 0, 'Intensity', [], $reInstall);
-        $this->CreateVarProfile('WaremaWMS.Percentage', VARIABLETYPE_INTEGER, ' %', 0, 100, 1, 0, 'Intensity', [], $reInstall);
-
-        $this->CreateVarProfile('WaremaWMS.Rotation', VARIABLETYPE_INTEGER, ' °', -127, 127, 1, 0, 'Intensity', [], $reInstall);
+    // Darstellung statt Variablenprofil (aufgerufen von CommonMaintainVariable(), nur wenn Darstellungen gewählt sind)
+    private function ModuleMaintainVariable(string $ident, string $profile, bool $withAction)
+    {
+        $def = $this->ModuleVarProfile($profile);
+        if ($def == false) {
+            return null;
+        }
+        return $this->VarProfile2Presentation($def, $withAction);
     }
 
     private static $LANG_DE = 0;

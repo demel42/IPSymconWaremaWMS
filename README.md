@@ -1,4 +1,4 @@
-[![IPS-Version](https://img.shields.io/badge/Symcon_Version-6.2+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
+[![IPS-Version](https://img.shields.io/badge/Symcon_Version-8.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
 ![Code](https://img.shields.io/badge/Code-PHP-blue.svg)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-green.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
@@ -23,7 +23,7 @@ Weitere WMS-Komponenten sind grundsätzlich auch ansteuerbar, mangels Verfügbar
 
 ## 2. Voraussetzungen
 
-- IP-Symcon ab Version 6.2
+- Symcon ab Version 8.0
 - Warema WebControl oder Warema WebControl Pro 
 eingelernt im WMS
 
@@ -97,6 +97,7 @@ Status des Gerätes abfragen; liefert ein Array mit `State` (siehe Profil _Warem
 | Bezeichnung                | Beschreibung |
 | :------------------------- | :----------- |
 | Zugriff prüfen             | Auflistung der Konfiguration |
+| Experten-Bereich           | (WebControl) Element „protocol“ einer URL dekodieren, Modul-Informationen, Ressourcenverbrauch |
 
 ### WaremaWMSConfig
 
@@ -107,6 +108,12 @@ Status des Gerätes abfragen; liefert ein Array mit `State` (siehe Profil _Warem
 | Kategorie                 | integer | 0            | Kategorie zu Anlage von Instanzen _[1]_ |
 
 _[1]_: nur bis IPS-Version 7 vorhanden, danach ist eine Einstellmöglichkeit Bestandteil des Standard-Konfigurators
+
+#### Aktionen
+
+| Bezeichnung                | Beschreibung |
+| :------------------------- | :----------- |
+| Experten-Bereich           | Modul-Informationen, Ressourcenverbrauch |
 
 ### WaremaWMSDevice
 
@@ -121,7 +128,13 @@ _[1]_: nur bis IPS-Version 7 vorhanden, danach ist eine Einstellmöglichkeit Bes
 | Produkt                   | integer |              | Produkt-Typ |
 |                           |         |              | |
 | Aktualisierungsintervall  | integer | 15           | Intervall in Sekunden (0=keine zyklische Abfrage) |
-| Meldung erzeugen wenn der Gateway inaktiv ist | boolean | true | Meldung im Log, wenn der I/O nicht aktiv ist |
+| Darstellungen statt Variablenprofilen verwenden | boolean | _[1]_ | ab Symcon 9.0 _[1]_ |
+| Meldung erzeugen wenn der Gateway inaktiv ist | boolean | true | Meldung im Log, wenn der I/O nicht aktiv ist (Panel _Protokollierung und Debug_) |
+
+_[1]_: Darstellungen statt Variablenprofilen<br>
+Variablen erhalten statt der Variablenprofile eine Darstellung: Steuerung als bedienbare _Aufzählung_, Soll-Position, Soll-Wendung, Helligkeit und Leistung als _Schieberegler_, sonst _Wertanzeige_; ebenso die Variablen mit Standardprofilen (`~Switch` als _Schalter_, `~UnixTimestamp` als _Datum/Uhrzeit_).
+Bei Darstellungen legt das Modul keine Variablenprofile an; vorhandene bleiben erhalten und lassen sich im Experten-Bereich mit „Nicht mehr benutzte Variablenprofile löschen“ entfernen (nur Profile, die keine Variable mehr verwendet; Verwendung z. B. in Skripten wird nicht geprüft).
+Voreinstellung: bei einer neu angelegten Instanz Darstellungen, bei bestehenden Instanzen weiterhin Variablenprofile. Eine eigene Darstellung bzw. ein eigenes Profil an einer Variable hat Vorrang.
 
 #### Aktionen
 
@@ -129,10 +142,11 @@ _[1]_: nur bis IPS-Version 7 vorhanden, danach ist eine Einstellmöglichkeit Bes
 | :------------------------- | :----------- |
 | Status aktualisieren       | Abfragen des Status (z.B. Position, Aktivität) |
 | Konfiguration anzeigen     | Experten-Bereich: Produkt, Kanal und (bei WebControl Pro) die vom Gerät gemeldeten Aktionen |
+| Experten-Bereich           | außerdem Variablenprofile erneut einrichten bzw. nicht mehr benutzte löschen, Modul-Informationen, Ressourcenverbrauch |
 
 ### Variablenprofile
 
-Es werden folgende Variablenprofile angelegt:
+Es werden folgende Variablenprofile angelegt (nur ohne Darstellungen, s. _[1]_ bei WaremaWMSDevice):
 * Integer<br>
 WaremaWMS.Activity,
 WaremaWMS.ControlExtendRetract,
