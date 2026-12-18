@@ -1,11 +1,12 @@
 # Versions-Historie
 
-- 2.6 @ 17.12.2026 09:05
+- 2.6 @ 18.12.2026 15:01
   - Neu: optional Darstellungen statt Variablenprofilen (ab Symcon 9.0; Voreinstellung bei neuen Instanzen); bei Darstellungen werden keine Variablenprofile mehr angelegt, nicht mehr benutzte lassen sich im Experten-Bereich löschen
   - Änderung: Konfigurationsformular: Panel „Protokollierung und Debug“ (Meldung bei inaktivem Gateway), Modul-Informationen und Ressourcenverbrauch im Experten-Bereich, Version in der Kopfzeile
   - Änderung: Variablenprofile werden nur noch von der Geräte-Instanz und erst beim Übernehmen der Konfiguration angelegt
   - Änderung: Mindestversion Symcon 8.0
   - Fix: fehlende Übersetzung bei „Zugriff prüfen“ (WebControl Pro), Schreibfehler „letze Aktualisierung“ (gilt nur für neu angelegte Variablen)
+  - Änderung: Voreinstellung „Darstellungen statt Variablenprofilen“ jetzt über `Migrate()`: bestehende Instanzen behalten beim Update verlässlich die Variablenprofile, neue Instanzen erhalten Darstellungen
   - update submodule CommonStubs
     - Darstellungen statt Variablenprofilen
     - Formular: Panel „Protokollierung und Debug“, Modul-Informationen als Dialog und auch im Debug
@@ -13,6 +14,9 @@
     - Darstellungen: negative Werte in roter Schrift, Wertanzeige mit Abstufung bzw. als Dauer
     - Prüfung von Werten gegen die Profil-Definition auch ohne angelegtes Variablenprofil
     - ApiCallCollect(): wechselnde Zahlen im Fehlertext von curl vereinheitlicht
+    - Darstellungen: bei Einheit dBm keine rote Schrift für negative Werte
+    - Darstellungen: Hilfsfunktion für eine Datenrate mit Abstufung der Einheit
+    - bestehende Instanzen behalten beim Update die Variablenprofile (über `Migrate()`)
 
 - 2.5 @ 07.12.2026 12:54
   - Fix: Aktualisierung kurz nach einer Aktion (0,5 s) führte zu einem Fehler (Typ des Intervalls)
