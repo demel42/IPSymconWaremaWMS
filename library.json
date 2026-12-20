@@ -4,9 +4,9 @@
 	"author": "Ch. Damsky",
 	"url": "https://github.com/demel42/IPSymconWaremaWMS.git",
 	"compatibility": {
-		"version": "8.0"
+		"version": "8.2"
 	},
-	"version": "2.6",
-	"build": 60,
-	"date": 1797602462
+	"version": "3.0",
+	"build": 61,
+	"date": 1797762382
 }

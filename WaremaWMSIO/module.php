@@ -5,7 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';  // lokale Funktionen
 
-class WaremaWMSIO extends IPSModule
+class WaremaWMSIO extends IPSModuleStrict
 {
     use WaremaWMS\StubsCommonLib;
     use WaremaWMSLocalLib;
@@ -171,7 +171,7 @@ class WaremaWMSIO extends IPSModule
     private static $WCP_RETRY_COUNT = 5;
     private static $WCP_RETRY_DELAY = 500;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -183,7 +183,7 @@ class WaremaWMSIO extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -198,7 +198,7 @@ class WaremaWMSIO extends IPSModule
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
     }
 
-    private function CheckModuleConfiguration()
+    private function CheckModuleConfiguration(): array
     {
         $r = [];
 
@@ -212,7 +212,7 @@ class WaremaWMSIO extends IPSModule
         return $r;
     }
 
-    public function ApplyChanges()
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -347,7 +347,7 @@ class WaremaWMSIO extends IPSModule
         return $formActions;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->CommonRequestAction($ident, $value)) {
             return;
@@ -366,7 +366,7 @@ class WaremaWMSIO extends IPSModule
         }
     }
 
-    private function TestAccess()
+    private function TestAccess(): void
     {
         $interface = $this->ReadPropertyInteger('interface');
         switch ($interface) {
@@ -594,14 +594,19 @@ class WaremaWMSIO extends IPSModule
         return $ret;
     }
 
-    public function ForwardData($data)
+    public function ForwardData(string $data): string
+    {
+        return $this->DataFlowEncodeResult($this->ProcessForwardData($data));
+    }
+
+    private function ProcessForwardData(string $data): string
     {
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
-            return;
+            return '';
         }
 
-        $jdata = json_decode($data, true);
+        $jdata = $this->DataFlowDecode($data);
         $this->SendDebug(__FUNCTION__, 'data=' . print_r($jdata, true), 0);
 
         $ret = '';
@@ -668,7 +673,7 @@ class WaremaWMSIO extends IPSModule
 
     // WebControl
 
-    private function WebControl_DecodeProtocol($params)
+    private function WebControl_DecodeProtocol($params): void
     {
         $jparams = json_decode($params, true);
         $protocol = $jparams['protocol'] ?? '';
@@ -702,7 +707,7 @@ class WaremaWMSIO extends IPSModule
         $this->PopupMessage($msg);
     }
 
-    private function WebControl_BuildCommand($payload)
+    private function WebControl_BuildCommand($payload): false|string
     {
         /*
          * bbccllp1p2...
@@ -747,7 +752,7 @@ class WaremaWMSIO extends IPSModule
         return $cmd;
     }
 
-    private function WebControl_HttpRequest($payload)
+    private function WebControl_HttpRequest($payload): false|array
     {
         $host = $this->ReadPropertyString('host');
 

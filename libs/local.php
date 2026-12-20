@@ -51,7 +51,7 @@ trait WaremaWMSLocalLib
     private static $STATE_RAIN_ALARM = 4;
     private static $STATE_ERROR = 9;
 
-    private function StateMapping()
+    private function StateMapping(): array
     {
         return [
             self::$STATE_OK                  => 'Ok',
@@ -82,7 +82,7 @@ trait WaremaWMSLocalLib
     private static $ACTIVITY_MOVES = 1;
 
     // Definition der Variablenprofile des Moduls (auch Grundlage der Darstellungen)
-    private function ModuleVarProfile(string $ident)
+    private function ModuleVarProfile(string $ident): false|array
     {
         switch ($ident) {
             case 'WaremaWMS.State':
@@ -214,7 +214,7 @@ trait WaremaWMSLocalLib
         return $def;
     }
 
-    private function ModuleVarProfileNames()
+    private function ModuleVarProfileNames(): array
     {
         return [
             'WaremaWMS.State',
@@ -228,7 +228,7 @@ trait WaremaWMSLocalLib
         ];
     }
 
-    private function InstallVarProfiles(bool $reInstall = false)
+    private function InstallVarProfiles(bool $reInstall = false): void
     {
         if ($reInstall) {
             $this->SendDebug(__FUNCTION__, 'reInstall=' . $this->bool2str($reInstall), 0);
@@ -259,7 +259,7 @@ trait WaremaWMSLocalLib
     private static $LANG_IT = 5;
     private static $LANG_ES = 6;
 
-    private function LangMapping()
+    private function LangMapping(): array
     {
         return [
             self::$LANG_DE => 'German',
@@ -305,7 +305,7 @@ trait WaremaWMSLocalLib
     private static $PRODUCT_DIMMER = 6;
     private static $PRODUCT_UNKNOWN = 999;
 
-    private function ProductMapping()
+    private function ProductMapping(): array
     {
         return [
             self::$PRODUCT_VENETIAN_BLIND => 'Venetian blind',
@@ -346,7 +346,7 @@ trait WaremaWMSLocalLib
     private static $INTERFACE_WEBCONTROL = 0;
     private static $INTERFACE_WEBCONTROLPRO = 1;
 
-    private function InterfaceMapping()
+    private function InterfaceMapping(): array
     {
         return [
             self::$INTERFACE_WEBCONTROL    => 'WebControl',
@@ -379,7 +379,7 @@ trait WaremaWMSLocalLib
     private static $ACTION_TYPE_ENUMERATION = 9;
     private static $ACTION_TYPE_UNKNOWN = 999;
 
-    private function ActionTypeMapping()
+    private function ActionTypeMapping(): array
     {
         return [
             self::$ACTION_TYPE_PERCENTAGE       => 'Positioning',
@@ -423,7 +423,7 @@ trait WaremaWMSLocalLib
     private static $ACTION_DESC_IDENTIFY = 13;
     private static $ACTION_DESC_UNKNOWN = 999;
 
-    private function ActionDescMapping()
+    private function ActionDescMapping(): array
     {
         return [
             self::$ACTION_DESC_AWNING_DRIVE        => 'Awning drive',
@@ -471,7 +471,7 @@ trait WaremaWMSLocalLib
     private static $DRIVING_CAUSE_CENTRAL_COMMAND = 13;
     private static $DRIVING_CAUSE_UNKNOWN = 999;
 
-    private function DrivingCauseMapping()
+    private function DrivingCauseMapping(): array
     {
         return [
             self::$DRIVING_CAUSE_NONE            => 'None',

@@ -5,12 +5,12 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class WaremaWMSConfig extends IPSModule
+class WaremaWMSConfig extends IPSModuleStrict
 {
     use WaremaWMS\StubsCommonLib;
     use WaremaWMSLocalLib;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -22,7 +22,7 @@ class WaremaWMSConfig extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -32,11 +32,14 @@ class WaremaWMSConfig extends IPSModule
 
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
-
-        $this->ConnectParent('{6A9BBD57-8473-682D-4ABF-009AE8584B2B}');
     }
 
-    public function ApplyChanges()
+    public function GetCompatibleParents(): string
+    {
+        return '{"type": "connect", "moduleIDs": ["{6A9BBD57-8473-682D-4ABF-009AE8584B2B}"]}';
+    }
+
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -64,7 +67,7 @@ class WaremaWMSConfig extends IPSModule
         $this->MaintainStatus(IS_ACTIVE);
     }
 
-    private function getConfiguratorValues()
+    private function getConfiguratorValues(): array
     {
         $entries = [];
 
@@ -91,7 +94,7 @@ class WaremaWMSConfig extends IPSModule
             'DataID'   => '{A8C43E67-9C5C-8A22-1F46-69EC56138C81}',
             'Function' => 'GetDevices',
         ];
-        $ret = $this->SendDataToParent(json_encode($data));
+        $ret = $this->CommonSendDataToParent($data);
         $r = json_decode($ret, true);
         $devices = $r['Data'] ?? false;
         $this->SendDebug(__FUNCTION__, 'devices=' . print_r($devices, true), 0);
@@ -272,7 +275,7 @@ class WaremaWMSConfig extends IPSModule
         return $formActions;
     }
 
-    public function RequestAction($Ident, $Value)
+    public function RequestAction(string $Ident, mixed $Value): void
     {
         if ($this->CommonRequestAction($Ident, $Value)) {
             return;

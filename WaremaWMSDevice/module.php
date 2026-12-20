@@ -5,12 +5,12 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class WaremaWMSDevice extends IPSModule
+class WaremaWMSDevice extends IPSModuleStrict
 {
     use WaremaWMS\StubsCommonLib;
     use WaremaWMSLocalLib;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -22,7 +22,7 @@ class WaremaWMSDevice extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -43,14 +43,17 @@ class WaremaWMSDevice extends IPSModule
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
 
-        $this->ConnectParent('{6A9BBD57-8473-682D-4ABF-009AE8584B2B}');
-
         $this->RegisterTimer('UpdateStatus', 0, 'IPS_RequestAction(' . $this->InstanceID . ', "UpdateStatus", "");');
 
         $this->RegisterMessage(0, IPS_KERNELMESSAGE);
     }
 
-    public function Migrate($JSONData)
+    public function GetCompatibleParents(): string
+    {
+        return '{"type": "connect", "moduleIDs": ["{6A9BBD57-8473-682D-4ABF-009AE8584B2B}"]}';
+    }
+
+    public function Migrate(string $JSONData): string
     {
         parent::Migrate($JSONData);
 
@@ -62,7 +65,7 @@ class WaremaWMSDevice extends IPSModule
         return $changed ? $this->MigrateEncode($data) : '';
     }
 
-    public function MessageSink($tstamp, $senderID, $message, $data)
+    public function MessageSink(int $tstamp, int $senderID, int $message, array $data): void
     {
         parent::MessageSink($tstamp, $senderID, $message, $data);
 
@@ -74,7 +77,7 @@ class WaremaWMSDevice extends IPSModule
         }
     }
 
-    private function CheckModuleUpdate(array $oldInfo, array $newInfo)
+    private function CheckModuleUpdate(array $oldInfo, array $newInfo): array
     {
         $r = [];
 
@@ -93,7 +96,7 @@ class WaremaWMSDevice extends IPSModule
         return $r;
     }
 
-    private function CompleteModuleUpdate(array $oldInfo, array $newInfo)
+    private function CompleteModuleUpdate(array $oldInfo, array $newInfo): string
     {
         if ($this->version2num($oldInfo) < $this->version2num('1.2.2')) {
             if (IPS_VariableProfileExists('WaremaWMS.State')) {
@@ -140,7 +143,7 @@ class WaremaWMSDevice extends IPSModule
         return false;
     }
 
-    private function product2options($product)
+    private function product2options($product): array
     {
         $options = [
             'position_slider'         => false,
@@ -233,7 +236,7 @@ class WaremaWMSDevice extends IPSModule
         return $options;
     }
 
-    public function ApplyChanges()
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -446,7 +449,7 @@ class WaremaWMSDevice extends IPSModule
         return $formActions;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->CommonRequestAction($ident, $value)) {
             return;
@@ -506,7 +509,7 @@ class WaremaWMSDevice extends IPSModule
         }
     }
 
-    private function SetUpdateInterval(?float $sec = null)
+    private function SetUpdateInterval(?float $sec = null): void
     {
         if (is_null($sec)) {
             $sec = $this->ReadPropertyInteger('update_interval');
@@ -515,7 +518,7 @@ class WaremaWMSDevice extends IPSModule
         $this->MaintainTimer('UpdateStatus', (int) $msec);
     }
 
-    private function ShowConfiguration()
+    private function ShowConfiguration(): void
     {
         $interface = $this->ReadPropertyInteger('interface');
         $product = $this->ReadPropertyInteger('product');
@@ -584,7 +587,7 @@ class WaremaWMSDevice extends IPSModule
         }
     }
 
-    private function UpdateStatus()
+    private function UpdateStatus(): void
     {
         if ($this->GetStatus() == IS_INACTIVE) {
             $this->SendDebug(__FUNCTION__, 'instance is inactive, skip', 0);
@@ -690,7 +693,7 @@ class WaremaWMSDevice extends IPSModule
         $data['DataID'] = '{A8C43E67-9C5C-8A22-1F46-69EC56138C81}';
         $data['Function'] = $func;
         $this->SendDebug(__FUNCTION__, 'data=' . print_r($data, true), 0);
-        $ret = $this->SendDataToParent(json_encode($data));
+        $ret = $this->CommonSendDataToParent($data);
         $ret = @json_decode((string) $ret, true);
         if (is_array($ret) == false || isset($ret['State']) == false) {
             $ret = [
