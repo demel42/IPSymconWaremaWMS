@@ -1,6 +1,6 @@
 # Versions-Historie
 
-- 3.0 @ 20.12.2026 11:26
+- 3.0 @ 20.12.2026 13:16
   - Änderung: Umstellung auf die Basisklasse `IPSModuleStrict`
     - die Statusvariablen sind schreibgeschützt, `SetValue()` aus eigenen Skripten ist nicht mehr möglich
     - die übergeordnete Instanz wird beim Anlegen über die Konsole vorgeschlagen
@@ -9,6 +9,7 @@
   - update submodule CommonStubs
     - Unterstützung von `IPSModuleStrict`
     - Hilfsfunktionen für den Datenfluss (HEX-Kodierung bei `IPSModuleStrict`)
+    - Fix: Datenfluss mit sehr großen Datenpaketen; Abbruch beim Empfang ungültiger Daten
 
 - 2.6 @ 18.12.2026 15:01
   - Neu: optional Darstellungen statt Variablenprofilen (ab Symcon 9.0; Voreinstellung bei neuen Instanzen); bei Darstellungen werden keine Variablenprofile mehr angelegt, nicht mehr benutzte lassen sich im Experten-Bereich löschen
