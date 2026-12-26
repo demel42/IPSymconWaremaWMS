@@ -3,7 +3,7 @@
 		"de": {
 			"Warema WebControl Device": "Warema WebControl Gerät",
 
-			"__function__": "CheckUpdate",
+			"__function: CheckUpdate__": "",
 			"Spelling error in variableprofile 'WaremaWMS.State'": "Rechtschreibfehler im Variablenprofil 'WaremaWMS.State'",
 			"Variable 'Position' is no longer an action and is replaced by 'TargetPosition' in this respect":
 				"Die Variable 'Position' ist nicht länger eine Aktion und wird diesbezüglich durch 'TargetPosition' ersetzt",

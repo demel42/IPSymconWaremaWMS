@@ -386,7 +386,7 @@ trait WaremaWMSLocalLib
             self::$ACTION_TYPE_PERCENTAGE_DETLA => 'Positioning delta',
             self::$ACTION_TYPE_ROTATION         => 'Rotation',
             self::$ACTION_TYPE_ROTATION_DELTA   => 'Rotation delta',
-            self::$ACTION_TYPE_SWITCH           => 'Switch',
+            self::$ACTION_TYPE_SWITCH           => 'Switching',
             self::$ACTION_TYPE_TOGGLE           => 'Toggle',
             self::$ACTION_TYPE_STOP             => 'Stop',
             self::$ACTION_TYPE_IMPULSE          => 'Step',

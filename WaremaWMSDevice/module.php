@@ -430,7 +430,6 @@ class WaremaWMSDevice extends IPSModuleStrict
                     'onClick' => 'IPS_RequestAction(' . $this->InstanceID . ', "ShowConfiguration", "");',
                 ],
                 $this->GetInstallVarProfilesFormItem(),
-                $this->GetInformationFormItem(),
             ],
         ];
         $formActions[] = [

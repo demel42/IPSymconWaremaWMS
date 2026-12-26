@@ -99,7 +99,8 @@ Status des Gerätes abfragen; liefert ein Array mit `State` (siehe Profil _Warem
 | Bezeichnung                | Beschreibung |
 | :------------------------- | :----------- |
 | Zugriff prüfen             | Auflistung der Konfiguration |
-| Experten-Bereich           | (WebControl) Element „protocol“ einer URL dekodieren, Modul-Informationen, Ressourcenverbrauch |
+| Experten-Bereich           | (WebControl) Element „protocol“ einer URL dekodieren |
+| Modul-Informationen, Ressourcenverbrauch | Panel _Protokollierung und Debug_ |
 
 ### WaremaWMSConfig
 
@@ -115,7 +116,7 @@ _[1]_: nur bis IPS-Version 7 vorhanden, danach ist eine Einstellmöglichkeit Bes
 
 | Bezeichnung                | Beschreibung |
 | :------------------------- | :----------- |
-| Experten-Bereich           | Modul-Informationen, Ressourcenverbrauch |
+| Modul-Informationen, Ressourcenverbrauch | Panel _Protokollierung und Debug_ |
 
 ### WaremaWMSDevice
 
@@ -144,7 +145,8 @@ Voreinstellung: bei einer neu angelegten Instanz Darstellungen, bei bestehenden 
 | :------------------------- | :----------- |
 | Status aktualisieren       | Abfragen des Status (z.B. Position, Aktivität) |
 | Konfiguration anzeigen     | Experten-Bereich: Produkt, Kanal und (bei WebControl Pro) die vom Gerät gemeldeten Aktionen |
-| Experten-Bereich           | außerdem Variablenprofile erneut einrichten bzw. nicht mehr benutzte löschen, Modul-Informationen, Ressourcenverbrauch |
+| Experten-Bereich           | außerdem Variablenprofile erneut einrichten bzw. nicht mehr benutzte löschen |
+| Modul-Informationen, Ressourcenverbrauch | Panel _Protokollierung und Debug_ |
 
 ### Variablenprofile
 

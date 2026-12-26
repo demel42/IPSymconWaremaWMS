@@ -1,7 +1,7 @@
 {
 	"translations": {
 		"de": {
-			"__variableprofile__": "WaremaWMS.State",
+			"__variableprofile: WaremaWMS.State__": "",
 			"Ok": "Ok",
 			"No response": "keine Antwort",
 			"Gateway error": "Gateway-Fehler",
@@ -11,27 +11,27 @@
 			"Error": "Fehler",
 			"Unknown state": "Unbekannter Status",
 
-			"__variableprofile__": "WaremaWMS.ControlAwning",
+			"__variableprofile: WaremaWMS.ControlAwning__": "",
 			"Retract": "Einfahren",
 			"Stop": "Stop",
 			"Extend": "Ausfahren",
 
-			"__variableprofile__": "WaremaWMS.ControlBlind",
+			"__variableprofile: WaremaWMS.ControlBlind__": "",
 			"Up": "Auf",
 			"Stop": "Stop",
 			"Down": "Ab",
 
-			"__variableprofile__": "WaremaWMS.ControlSlatroof",
+			"__variableprofile: WaremaWMS.ControlSlatroof__": "",
 			"Open": "Öffnen",
 			"Stop": "Stop",
 			"Close": "Schliessen",
 
-			"__variableprofile__": "WaremaWMS.Activity",
+			"__variableprofile: WaremaWMS.Activity__": "",
 			"Stand": "steht",
 			"Moves": "fährt",
 
 
-			"__options__": "Lang",
+			"__options: Lang__": "",
 			"German": "Deutsch",
 			"English": "Englisch",
 			"French": "Französisch",
@@ -41,7 +41,7 @@
 			"Spanish": "Spanisch",
 			"Unknown language": "Unbekannte Sprache",
 
-			"__options__": "Product",
+			"__options: Product__": "",
 			"Venetian blind": "Außenjalousie",
 			"Awning": "Markise",
 			"Roller shutter / blind": "Rollladen/Jalousie",
@@ -51,20 +51,20 @@
 			"Dimmer": "Dimmer",
 			"Unknown product": "Unbekanntes Produkt",
 
-			"__options__": "ActionType",
+			"__options: ActionType__": "",
 			"Positioning": "Position",
 			"Positioning delta": "relative position",
 			"Rotation": "Neigung",
 			"Rotation delta": "relative Neigung",
-			"Switch": "Schaltung",
+			"Switching": "Schaltung",
 			"Toggle": "Wechselschaltung",
 			"Stop": "Stop",
 			"Step": "Schritt",
-			"Identify": "Identifizierung",
+			"Identify": "Identifizieren",
 			"Enumeration": "Aufzählung",
 			"Unknown action type": "Unbekannter Aktionstyp",
 
-			"__options__": "ActionDesc",
+			"__options: ActionDesc__": "",
 			"Awning drive": "Markise fahren",
 			"Valance drive": "Volant bewegen",
 			"Slat drive": "Lamellen fahren",
@@ -81,7 +81,7 @@
 			"Identify": "Identifizieren",
 			"Unknown action description": "Unbekannte Aktionsbeschreibung",
 
-			"__options__": "DrivingCause",
+			"__options: DrivingCause__": "",
 			"None": "Keine",
 			"Sun": "Sonne",
 			"Dusk/Dawn": "Dämmerung",
@@ -98,7 +98,7 @@
 			"Central Command": "Zentralkommando",
 			"Unknown driving cause": "Unbekannte Ursache",
 
-			"__options__": "Interface",
+			"__options: Interface__": "",
 			"WebControl": "WebControl",
 			"WebControl Pro": "WebControl Pro",
 

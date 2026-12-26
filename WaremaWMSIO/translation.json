@@ -3,7 +3,7 @@
 		"de": {
 			"Warema WMS I/O": "Warema WMS I/O",
 
-			"__function__": "CheckConfiguration",
+			"__function: CheckConfiguration__": "",
 			"Host must be specified": "Host muss angegeben werden",
 
 			"__properties__": "",
